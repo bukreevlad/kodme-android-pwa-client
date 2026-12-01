@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Перенаправляем тему из манифеста на основную AppTheme -->
+    <style name="Theme.KodmePWA" parent="AppTheme" />
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Пути FileProvider: съёмка через камеру/диктофон пишет во временные файлы кэша -->
+<paths>
+    <cache-path name="capture" path="." />
+</paths>

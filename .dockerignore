@@ -1,0 +1,13 @@
+# Исключаем из контекста сборки образов всё, что не нужно для Dockerfile.
+# Без этого в образ каждый раз копируются .git (489M), app/build (1.7G) и output (317M).
+.git
+.gitignore
+.gradle
+.kotlin
+.idea
+build/
+app/build/
+output/
+*.apk
+# Машинная настройка: в контейнере путь к SDK берётся из ANDROID_HOME (см. Dockerfile)
+local.properties

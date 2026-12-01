@@ -1,0 +1,30 @@
+{
+  "manifest_version": 2, 
+  "name": "Kodme Bridge", 
+  "version": "1.0", 
+  "permissions": [ 
+    "geckoViewAddons", 
+    "nativeMessaging", 
+    "downloads", 
+    "https://app.kodme.ru/*", 
+    "http://kodme.ru/*" 
+  ], 
+  "background": { 
+    "scripts": ["background.js"] 
+  }, 
+  "content_scripts": [ 
+    { 
+      "matches": [ 
+        "https://app.kodme.ru/*", 
+        "http://kodme.ru/*" 
+      ], 
+      "js": ["content.js"], 
+      "run_at": "document_start" 
+    } 
+  ], 
+  "browser_specific_settings": { 
+    "gecko": { 
+      "id": "extension@kodme.ru" 
+    } 
+  } 
+} 

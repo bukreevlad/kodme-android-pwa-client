@@ -1,0 +1,29 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        
+        // Официальный сервер Mozilla для загрузки GeckoView
+        maven {
+            url = "https://maven.mozilla.org/maven2/"
+        }
+
+        // Официальный сервер huawei для загрузки PUSH SDK
+        maven { 
+            url = 'https://developer.huawei.com/repo/' 
+        }
+
+    }
+}
+
+rootProject.name = "KodmePWA"
+include ':app'

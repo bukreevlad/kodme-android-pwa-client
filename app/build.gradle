@@ -1,0 +1,147 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Push-плагины применяются только при наличии конфигов: без них сборка
+// проходит, push-уведомления отключены (конфиги каждый кладёт свои)
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services' // Google FCM
+}
+if (file('agconnect-services.json').exists()) {
+    apply plugin: 'com.huawei.agconnect'           // Huawei HMS
+}
+
+def configFile = file('../pwa-config.json')
+def configFile2 = file('pwa-config.json')
+
+def config = [
+    appName: 'KODME PWA',
+    packageName: 'com.kodme.pwa',
+    versionCode: 1,
+    versionName: '1.0',
+    url: 'https://app.kodme.ru'
+]
+
+if (configFile.exists()) {
+    def json = new groovy.json.JsonSlurper().parse(configFile)
+    config.appName = json.appName ?: config.appName
+    config.packageName = json.packageName ?: config.packageName
+    config.versionCode = json.versionCode ?: config.versionCode
+    config.versionName = json.versionName ?: config.versionName
+    config.url = json.url ?: config.url
+} else if (configFile2.exists()) {
+    def json = new groovy.json.JsonSlurper().parse(configFile2)
+    config.appName = json.appName ?: config.appName
+    config.packageName = json.packageName ?: config.packageName
+    config.versionCode = json.versionCode ?: config.versionCode
+    config.versionName = json.versionName ?: config.versionName
+    config.url = json.url ?: config.url
+}
+
+android {
+    namespace 'com.kodme.pwa'
+    // GeckoView 156 требует API 37 (минорная версия >= 1)
+    compileSdk 37
+    compileSdkMinor 2
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword "123456"
+            keyAlias "kodme-alias"
+            keyPassword "123456"
+        }
+    }
+
+    defaultConfig {
+        applicationId config.packageName
+        minSdk 26
+        targetSdk 37
+        versionCode config.versionCode as Integer
+        versionName config.versionName
+        testInstrumentationRunner "androidx.test.runner.AndroidTestRunner"
+
+        // URL приложения — единственный источник pwa-config.json:
+        // BuildConfig для кода, manifestPlaceholders для манифеста
+        buildConfigField 'String', 'APP_URL', "\"${config.url}\""
+
+        manifestPlaceholders = [
+            url: config.url,
+            urlHost: new java.net.URI(config.url).host,
+            appName: config.appName
+        ]
+
+        // ДОБАВЛЕНО: Собираем нативные библиотеки только для ARM (смартфоны)
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // AGP 9: kotlinOptions удалён, используем kotlin { compilerOptions { } } ниже
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.properties', 'META-INF/kotlin-stdlib-*']
+        }
+    }
+}
+
+// Kotlin 2.x: настройка jvmTarget вынесена из android { kotlinOptions { } }
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// Манифест расширения GeckoView генерируется из шаблона с подстановкой URL
+// из pwa-config.json (assets placeholder'ы манифеста не поддерживают)
+def generateExtensionManifest = tasks.register("generateExtensionManifest", Sync) {
+    // URL — вход задачи: при смене в pwa-config.json манифест перегенерируется
+    inputs.property("appUrl", config.url)
+    from "src/main/extension-manifest.json"
+    into layout.buildDirectory.dir("generated/extensionAssets/extension")
+    rename("extension-manifest.json", "manifest.json")
+    filter { line -> line.replace("https://app.kodme.ru", config.url) }
+}
+tasks.named("preBuild").configure { dependsOn(generateExtensionManifest) }
+// AGP 9 не принимает Provider в sourceSets — передаём обычный путь каталога,
+// зависимость задачи несёт preBuild (см. выше)
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/extensionAssets").get().asFile)
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Для push уведомлений
+    implementation 'com.google.firebase:firebase-messaging:23.4.1'
+    implementation 'com.huawei.hms:push:6.12.0.300'
+
+    // GeckoView (движок Firefox). Версия 156.0.x = Firefox 156
+    implementation 'org.mozilla.geckoview:geckoview:156.0.20260921121718'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.5.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.0'
+}

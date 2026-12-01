@@ -1,0 +1,67 @@
+{
+  "app": {
+    "name": "Kodme",
+    "description": "Kodme app",
+    "version": "1.0.0",
+    "buildNumber": 1
+  },
+  "pwa": {
+    "url": "https://app.kodme.ru",
+    "name": "Kodme",
+    "shortName": "Kodme",
+    "themeColor": "#6200EE",
+    "backgroundColor": "#FFFFFF",
+    "statusBarColor": "#6200EE",
+    "displayMode": "standalone",
+    "orientation": "any",
+    "startUrl": "/",
+    "scope": "/"
+  },
+  "android": {
+    "applicationId": "com.kodme.pwa",
+    "minSdk": 21,
+    "targetSdk": 34,
+    "compileSdk": 34,
+    "maxSdk": 34,
+    "versionCode": 1,
+    "versionName": "1.0",
+    "screenOrientation": "fullSensor",
+    "installLocation": "auto"
+  },
+  "permissions": {
+    "internet": true,
+    "networkState": true,
+    "wakeLock": true,
+    "vibrate": false,
+    "camera": false,
+    "microphone": false,
+    "location": true,
+    "storage": false
+  },
+  "webview": {
+    "javascriptEnabled": true,
+    "domStorageEnabled": true,
+    "mediaPlaybackRequiresUserGesture": false,
+    "geolocationEnabled": true,
+    "cacheMode": "LOAD_NORMAL_WITH_CACHE",
+    "mixedContentMode": "MIXED_CONTENT_COMPATIBILITY_MODE",
+    "userAgent": null,
+    "setGeolocationEnabled": true
+  },
+  "offline": {
+    "enabled": true,
+    "fallbackUrl": "https://app.kodme.ru",
+    "cacheStrategy": "network_first"
+  },
+  "icons": {
+    "default": "@drawable/icon",
+    "sourcePath": "app/src/main/res/drawable/ic_launcher.png",
+    "outputName": "icon.png"
+  },
+  "build": {
+    "type": "release",
+    "minifyEnabled": true,
+    "proguardEnabled": true,
+    "signingConfig": "auto"
+  }
+}

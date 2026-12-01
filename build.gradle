@@ -1,0 +1,23 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = 'https://developer.huawei.com/repo/' }
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+        // Kotlin 2.4.20 требуется GeckoView 156 (kotlin-stdlib 2.4.x)
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20'
+
+        // [FCM] Плагин (нужен для чтения google-services.json)
+        classpath 'com.google.gms:google-services:4.5.0'
+        // [HMS] Плагин AppGallery Connect (нужен для чтения agconnect-services.json)
+        classpath 'com.huawei.agconnect:agcp:1.9.6.300'
+    }
+}
+
+task clean {
+    delete file('clean')
+}
+
+task buildAPK(dependsOn: ['assembleRelease'], group: 'build')

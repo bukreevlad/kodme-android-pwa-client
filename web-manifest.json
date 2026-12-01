@@ -1,0 +1,56 @@
+{
+  "name": "KODME",
+  "short_name": "KODME",
+  "description": "KODME Progressive Web App",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6200EE",
+  "icons": [
+    {
+      "src": "../img/icon_16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_24.png",
+      "sizes": "24x24",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "../img/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "shortcuts": [],
+  "related_applications": [
+    {
+      "platform": "android",
+      "url": "https://app.kodme.ru"
+    }
+  ]
+}

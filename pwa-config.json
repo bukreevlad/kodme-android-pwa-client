@@ -1,0 +1,22 @@
+{
+  "appName": "KODME PWA",
+  "packageName": "com.kodme.pwa",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "url": "https://app.kodme.ru",
+  "orientation": "any",
+  "statusBarColor": "#6200EE",
+  "backgroundColor": "#FFFFFF",
+  "themeColor": "#6200EE",
+  "displayMode": "standalone",
+  "startUrl": "/",
+  "offlineMode": true,
+  "allowExternalNavigation": true,
+  "permissions": {
+    "geolocation": true,
+    "notifications": true,
+    "mediaPlayback": true,
+    "camera": false,
+    "microphone": false
+  }
+}
