@@ -22,10 +22,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Платформы и build-tools
+      - name: Android SDK (лицензии, платформа, build-tools)
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
