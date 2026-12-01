@@ -1,0 +1,98 @@
+# Релиз Android-обёртки: сборка APK и публикация ассета релиза.
+#
+# Запускается на каждый push в main публичного репозитория: ветку наполняет
+# и версию в pwa-config.json перед пушем задаёт скрипт публикации.
+#
+# Ассет: APK, подписанный ключом, сгенерированным в CI (самоподпись).
+# Если релиз с версией уже существует — ничего не собирается и не
+# перезаписывается.
+
+name: Релиз Android-обёртки
+
+on:
+  push:
+    branches: [main]
+
+# На запись в репозиторий: создание релиза и загрузка ассета через GITHUB_TOKEN
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Версия релиза из pwa-config.json
+      - name: Версия из pwa-config.json
+        id: version
+        run: echo "version=$(jq -r .versionName pwa-config.json)" >> "$GITHUB_OUTPUT"
+
+      # Релиз этой версии уже есть — сборка пропускается, ассет не трогаем
+      - name: Проверка существования релиза
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "ℹ️  Релиз v${{ steps.version.outputs.version }} уже существует — сборка пропускается."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Android SDK (лицензии, платформа, build-tools)
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          # sdkmanager может быть вне PATH — ищем его в установленном Android SDK
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)
+          if [ -z "$SDKM" ]; then
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -fsSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/clt.zip -d /tmp/clt
+            mv /tmp/clt/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+            SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Временный keystore (самоподпись)
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          keytool -genkey -v -keystore app/release.keystore \
+            -alias kodme-alias -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass 123456 -keypass 123456 -dname "CN=Kodme, O=PWA, C=RU"
+
+      - name: Gradle 9.8
+        if: steps.existing.outputs.exists == 'false'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+
+      - name: Сборка APK
+        if: steps.existing.outputs.exists == 'false'
+        run: gradle assembleRelease
+
+      # Релиз с версией из pwa-config.json + APK-ассет
+      - name: Публикация релиза
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "Сборка Kodme Android ${{ steps.version.outputs.version }} (PWA + GeckoView)."
+            echo "Источники — коммит $(git rev-parse --short HEAD)."
+            echo ""
+            echo "APK подписан ключом, сгенерированным в CI (самоподпись), — годится для проверки сборки."
+          } > release_body.md
+          gh release create "v${{ steps.version.outputs.version }}" \
+            app/build/outputs/apk/release/app-release*.apk \
+            --title "Android-обёртка Kodme ${{ steps.version.outputs.version }}" \
+            --notes-file release_body.md

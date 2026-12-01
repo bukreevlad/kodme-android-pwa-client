@@ -51,9 +51,9 @@ keystore по этому пути.
 
 ## GitHub Actions
 
-Workflow `.github/workflows/build-apk.yml` собирает самоподписанный APK и
-выкладывает его в артефакты запуска — для проверки сборки без локального
-окружения.
+Workflow `.github/workflows/release.yml` собирает APK и публикует GitHub Release
+`vX.Y.Z` (версия из `pwa-config.json`) с APK-ассетом — скачивать можно со
+страницы релизов.
 
 ## Лицензия
 
